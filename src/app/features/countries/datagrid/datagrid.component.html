@@ -1,0 +1,287 @@
+<div class="shell">
+
+  <!-- ══════ HEADER ══════ -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-globe">🌍</span>
+      <div>
+        <h1 class="brand-title">World Countries</h1>
+        <span class="brand-sub">REST Countries API v3.1</span>
+      </div>
+    </div>
+
+    <div class="topbar-stats" *ngIf="!loading && !error">
+      <div class="stat-chip">
+        <span class="stat-num">{{ totalResults }}</span>
+        <span class="stat-lbl">results</span>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat-chip">
+        <span class="stat-num">{{ totalCountries }}</span>
+        <span class="stat-lbl">countries</span>
+      </div>
+    </div>
+
+    <!-- Global search -->
+    <mat-form-field appearance="outline" class="search-field" [formGroup]="filterForm">
+      <mat-label>Search everything…</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput formControlName="search" autocomplete="off" spellcheck="false" />
+      <button *ngIf="filterForm.value.search" matSuffix mat-icon-button
+              (click)="filterForm.patchValue({ search: '' })" aria-label="Clear">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+  </header>
+
+  <!-- ══════ FILTER BAR ══════ -->
+  <div class="filterbar" [formGroup]="filterForm">
+    <mat-form-field appearance="outline" class="flt-field">
+      <mat-label>Country name</mat-label>
+      <mat-icon matPrefix>flag</mat-icon>
+      <input matInput formControlName="name" placeholder="e.g. France" />
+      <button *ngIf="filterForm.value.name" matSuffix mat-icon-button
+              (click)="filterForm.patchValue({ name: '' })">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="flt-field">
+      <mat-label>Capital city</mat-label>
+      <mat-icon matPrefix>location_city</mat-icon>
+      <input matInput formControlName="capital" placeholder="e.g. Berlin" />
+      <button *ngIf="filterForm.value.capital" matSuffix mat-icon-button
+              (click)="filterForm.patchValue({ capital: '' })">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="flt-field flt-field--select">
+      <mat-label>Region</mat-label>
+      <mat-icon matPrefix>public</mat-icon>
+      <mat-select formControlName="region">
+        <mat-option value="">All regions</mat-option>
+        <mat-option *ngFor="let r of regions" [value]="r">{{ r }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-stroked-button class="btn-clear"
+            (click)="clearAll()" [disabled]="!hasActiveFilters">
+      <mat-icon>filter_alt_off</mat-icon> Clear filters
+    </button>
+
+    <!-- Column toggles -->
+    <div class="col-toggles">
+      <span class="toggle-label">Columns:</span>
+      <label class="col-chip" *ngFor="let col of ['capital','region','population','area','languages','currencies']">
+        <input type="checkbox" [(ngModel)]="optionalCols[col]" [ngModelOptions]="{standalone:true}" />
+        <span>{{ col }}</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- ══════ LOADING ══════ -->
+
+  <div *ngIf="loading" class="state-view">
+    <mat-spinner diameter="48" color="accent"></mat-spinner>
+    <p>Loading {{ totalCountries || 250 }} countries from REST Countries API…</p>
+  </div>  
+
+  <!-- ══════ ERROR ══════ -->
+  <div *ngIf="error" class="state-view state-error">
+    <mat-icon class="err-icon">wifi_off</mat-icon>
+    <p>{{ error }}</p>
+    <button mat-raised-button color="primary" (click)="ngOnInit()">
+      <mat-icon>refresh</mat-icon> Retry
+    </button>
+  </div>
+  
+  <!-- FOR MY DEBUGGING PURPOSE -->
+  <div style="display: none;">
+    <p>loading: {{ loading }}</p>
+    <p>error: {{ error }}</p>
+  </div>
+
+  <!-- ══════ MATERIAL TABLE ══════ -->
+  <div *ngIf="!loading && !error" class="table-wrap">
+    <table mat-table
+           [dataSource]="dataSource"
+           matSort
+           matSortActive="name"
+           matSortDirection="asc"
+           [trackBy]="trackByCode"
+           class="countries-table"
+           multiTemplateDataRows
+           >
+
+      <!-- ── Flag column ── -->
+      <ng-container matColumnDef="flag">
+        <th mat-header-cell *matHeaderCellDef class="col-flag"></th>
+        <td mat-cell *matCellDef="let c" class="col-flag td-flag">
+          <img [src]="c.flags.png" [alt]="c.flags.alt || c.name.common"
+               width="36" height="24" loading="lazy" class="flag-img" />
+        </td>
+      </ng-container>
+
+      <!-- ── Country name ── -->
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Country</th>
+        <td mat-cell *matCellDef="let c">
+          <div class="td-name">
+            <span class="name-common">{{ c.name.common }}</span>
+            <span class="name-code" [matTooltip]="c.name.official">{{ c.cca3 }}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- ── Capital ── -->
+      <ng-container matColumnDef="capital">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Capital</th>
+        <td mat-cell *matCellDef="let c">{{ c.capital?.[0] ?? '—' }}</td>
+      </ng-container>
+
+      <!-- ── Region ── -->
+      <ng-container matColumnDef="region">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Region</th>
+        <td mat-cell *matCellDef="let c">
+          <span class="region-tag" [attr.data-r]="c.region">{{ c.region }}</span>
+        </td>
+      </ng-container>
+
+      <!-- ── Population ── -->
+      <ng-container matColumnDef="population">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-num">Population</th>
+        <td mat-cell *matCellDef="let c" class="col-num">
+          {{ formatPop(c.population) }}
+        </td>
+      </ng-container>
+
+      <!-- ── Area ── -->
+      <ng-container matColumnDef="area">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="col-num">Area</th>
+        <td mat-cell *matCellDef="let c" class="col-num">{{ formatArea(c.area) }}</td>
+      </ng-container>
+
+      <!-- ── Languages ── -->
+      <ng-container matColumnDef="languages">
+        <th mat-header-cell *matHeaderCellDef>Languages</th>
+        <td mat-cell *matCellDef="let c" class="col-sm">{{ langList(c.languages) }}</td>
+      </ng-container>
+
+      <!-- ── Currencies ── -->
+      <ng-container matColumnDef="currencies">
+        <th mat-header-cell *matHeaderCellDef>Currencies</th>
+        <td mat-cell *matCellDef="let c" class="col-sm">{{ currencyList(c.currencies) }}</td>
+      </ng-container>
+
+      <!-- ── Expand toggle ── -->
+      <ng-container matColumnDef="expand">
+        <th mat-header-cell *matHeaderCellDef class="col-expand"></th>
+        <td mat-cell *matCellDef="let c" class="col-expand">
+          <button mat-icon-button (click)="toggleRow(c.cca3); $event.stopPropagation()"
+                  [matTooltip]="expanded === c.cca3 ? 'Collapse' : 'Expand details'"
+                  class="expand-btn">
+            <mat-icon class="expand-icon" [class.open]="expanded === c.cca3">
+              expand_more
+            </mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <!-- ── Expanded detail row ── -->
+      <ng-container matColumnDef="expandedDetail">
+        <td mat-cell *matCellDef="let c" [attr.colspan]="activeColumns.length">
+          <div class="detail-panel" [@detailExpand]="expanded === c.cca3 ? 'expanded' : 'collapsed'">
+            <div class="detail-inner" *ngIf="expanded === c.cca3">
+              <div class="detail-flag-col">
+                <img class="detail-flag" [src]="c.flags.svg" [alt]="c.name.common + ' flag'" />
+                <div class="detail-badges">
+                  <span class="badge" [class.badge--on]="c.unMember">
+                    <mat-icon>{{ c.unMember ? 'check_circle' : 'cancel' }}</mat-icon>
+                    UN Member
+                  </span>
+                  <span class="badge" [class.badge--on]="c.independent">
+                    <mat-icon>{{ c.independent ? 'check_circle' : 'cancel' }}</mat-icon>
+                    Independent
+                  </span>
+                </div>
+              </div>
+
+              <div class="detail-info">
+                <h2 class="detail-official">{{ c.name.official }}</h2>
+                <dl class="detail-dl">
+                  <div class="dl-item">
+                    <dt>Capital</dt>
+                    <dd>{{ c.capital?.join(', ') || '—' }}</dd>
+                  </div>
+                  <div class="dl-item">
+                    <dt>Region</dt>
+                    <dd>{{ c.region }}{{ c.subregion ? ' › ' + c.subregion : '' }}</dd>
+                  </div>
+                  <div class="dl-item">
+                    <dt>Population</dt>
+                    <dd>{{ c.population.toLocaleString() }}</dd>
+                  </div>
+                  <div class="dl-item">
+                    <dt>Area</dt>
+                    <dd>{{ formatArea(c.area) }}</dd>
+                  </div>
+                  <div class="dl-item">
+                    <dt>Languages</dt>
+                    <dd>{{ langList(c.languages) }}</dd>
+                  </div>
+                  <div class="dl-item">
+                    <dt>Currencies</dt>
+                    <dd>{{ currencyList(c.currencies) }}</dd>
+                  </div>
+                  <div class="dl-item" *ngIf="c.tld?.length">
+                    <dt>TLD</dt>
+                    <dd>{{ c.tld.join(', ') }}</dd>
+                  </div>
+                  <div class="dl-item" *ngIf="c.timezones?.length">
+                    <dt>Timezones</dt>
+                    <dd>{{ c.timezones.slice(0,3).join(', ') }}{{ c.timezones.length > 3 ? ' +' + (c.timezones.length - 3) + ' more' : '' }}</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- ── Row definitions ── -->
+      <tr mat-header-row *matHeaderRowDef="activeColumns; sticky: true"></tr>
+
+      <tr mat-row *matRowDef="let c; columns: activeColumns"
+          class="data-row"
+          [class.row-expanded]="expanded === c.cca3"
+          (click)="toggleRow(c.cca3)">
+      </tr>
+
+      <tr mat-row *matRowDef="let c; columns: ['expandedDetail']"
+          class="detail-row">
+      </tr>
+
+      <!-- Empty state -->
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="activeColumns.length">
+          <div class="empty-state">
+            <mat-icon>travel_explore</mat-icon>
+            <p>No countries match your filters</p>
+            <button mat-stroked-button (click)="clearAll()">Clear filters</button>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ══════ PAGINATOR ══════ -->
+  <mat-paginator
+    *ngIf="!loading && !error"
+    [pageSize]="25"
+    [pageSizeOptions]="[10, 25, 50, 100]"
+    showFirstLastButtons
+    aria-label="Select page"
+  ></mat-paginator>
+
+</div>

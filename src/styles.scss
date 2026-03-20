@@ -1,0 +1,101 @@
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+      theme-type: dark,
+    ),
+    typography: Roboto,
+    density: -1,
+  ));
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  color-scheme: dark;
+  background: #07090f;
+  color: #c8d3e8;
+  font-family: Roboto, 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  height: 100%;
+  margin: 0;
+}
+
+// ── Custom dark overrides for mat-table ──────────
+.mat-mdc-table {
+  background: transparent !important;
+}
+
+.mat-mdc-header-row {
+  background: #131720 !important;
+}
+
+.mat-mdc-row {
+  background: transparent !important;
+  &:hover .mat-mdc-cell { background: rgba(79,142,247,0.04) !important; }
+}
+
+.mat-mdc-cell,
+.mat-mdc-header-cell {
+  border-bottom-color: #1c2130 !important;
+  color: #c8d3e8 !important;
+}
+
+.mat-mdc-header-cell {
+  color: #3d4a62 !important;
+  font-size: 0.62rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700 !important;
+}
+
+// mat-paginator dark
+.mat-mdc-paginator {
+  background: #0e1118 !important;
+  color: #6b7a96 !important;
+  border-top: 1px solid #1c2130;
+}
+
+.mat-mdc-paginator-range-label,
+.mat-mdc-paginator-page-size-label {
+  color: #6b7a96 !important;
+}
+
+.mat-mdc-icon-button svg,
+.mat-mdc-icon-button .mat-icon {
+  color: #6b7a96 !important;
+}
+
+// mat-form-field dark
+.mat-mdc-form-field {
+  .mdc-text-field { background-color: #131720 !important; }
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing { border-color: #1c2130 !important; }
+  input, .mat-mdc-select-value { color: #c8d3e8 !important; }
+  .mat-mdc-floating-label { color: #3d4a62 !important; }
+}
+
+// mat-select panel
+.mat-mdc-select-panel {
+  background: #131720 !important;
+  .mat-mdc-option { color: #c8d3e8 !important; }
+  .mat-mdc-option:hover { background: rgba(79,142,247,0.08) !important; }
+}
+
+// mat-chip
+.mat-mdc-chip.mat-mdc-standard-chip {
+  --mdc-chip-label-text-color: #c8d3e8;
+  background-color: #131720 !important;
+}
+
+// mat-sort arrows
+.mat-sort-header-arrow { color: #4f8ef7 !important; }
+
+::-webkit-scrollbar       { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #07090f; }
+::-webkit-scrollbar-thumb { background: #1c2130; border-radius: 99px; }

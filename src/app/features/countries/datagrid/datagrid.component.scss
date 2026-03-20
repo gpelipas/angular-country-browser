@@ -1,0 +1,369 @@
+// ═══════════════════════════════════════════════
+//  Countries DataGrid – Material Table Styles
+// ═══════════════════════════════════════════════
+
+$c-bg:      #07090f;
+$c-surface: #0e1118;
+$c-raised:  #131720;
+$c-border:  #1c2130;
+$c-border2: #242b3d;
+$c-muted:   #3d4a62;
+$c-dim:     #6b7a96;
+$c-fg:      #c8d3e8;
+$c-bright:  #e8eef8;
+$c-accent:  #4f8ef7;
+$c-green:   #22c55e;
+
+// ── Shell ──────────────────────────────────────
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: $c-bg;
+}
+
+// ── Top bar ────────────────────────────────────
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  padding: 0.875rem 1.5rem;
+  background: $c-surface;
+  border-bottom: 1px solid $c-border;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-globe {
+  font-size: 2rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(79,142,247,0.5));
+}
+
+.brand-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0;
+  background: linear-gradient(120deg, $c-bright 40%, #06d6c0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.brand-sub {
+  font-size: 0.6rem;
+  color: $c-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  display: block;
+  margin-top: 0.1rem;
+}
+
+.topbar-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: 0.5rem;
+}
+
+.stat-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+  .stat-num { font-size: 1.05rem; font-weight: 700; color: $c-accent; }
+  .stat-lbl { font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.08em; color: $c-muted; }
+}
+
+.stat-sep {
+  width: 1px;
+  height: 28px;
+  background: $c-border2;
+}
+
+.search-field {
+  margin-left: auto;
+  min-width: 280px;
+  max-width: 360px;
+  // Override mat-form-field height for compact topbar
+  .mat-mdc-form-field-infix { padding-top: 6px !important; padding-bottom: 6px !important; }
+}
+
+// ── Filter bar ─────────────────────────────────
+.filterbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  background: $c-surface;
+  border-bottom: 1px solid $c-border;
+}
+
+.flt-field {
+  flex: 1;
+  min-width: 150px;
+  max-width: 220px;
+
+  &--select { max-width: 180px; }
+
+  .mat-mdc-form-field-infix { padding-top: 6px !important; padding-bottom: 6px !important; }
+}
+
+.btn-clear {
+  align-self: center;
+  border-color: $c-border2 !important;
+  color: $c-dim !important;
+  font-size: 0.78rem;
+  white-space: nowrap;
+
+  mat-icon { font-size: 1rem; height: 1rem; width: 1rem; }
+  &:hover:not([disabled]) { border-color: $c-accent !important; color: $c-accent !important; }
+  &[disabled] { opacity: 0.3; }
+}
+
+.col-toggles {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.toggle-label {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: $c-muted;
+  font-weight: 600;
+}
+
+.col-chip {
+  font-size: 0.7rem !important;
+  text-transform: capitalize;
+}
+
+// ── State panels ───────────────────────────────
+.state-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 5rem;
+  color: $c-dim;
+  font-size: 0.88rem;
+}
+
+.state-error { color: #f87171; }
+.err-icon    { font-size: 3rem !important; width: 3rem !important; height: 3rem !important; }
+
+// ── Table container ────────────────────────────
+.table-wrap {
+  flex: 1;
+  overflow-x: auto;
+}
+
+// ── Material table overrides ───────────────────
+.countries-table {
+  width: 100%;
+
+  // Flag column
+  .col-flag {
+    width: 56px;
+    padding-right: 0 !important;
+  }
+
+  .td-flag .flag-img {
+    display: block;
+    width: 36px;
+    height: 24px;
+    object-fit: cover;
+    border-radius: 3px;
+    border: 1px solid $c-border2;
+  }
+
+  // Name cell
+  .td-name {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+
+  .name-common {
+    font-weight: 600;
+    color: $c-bright;
+    font-size: 0.84rem;
+  }
+
+  .name-code {
+    font-size: 0.62rem;
+    padding: 0.05em 0.35em;
+    background: $c-raised;
+    border: 1px solid $c-border;
+    border-radius: 3px;
+    color: $c-muted;
+    letter-spacing: 0.05em;
+    cursor: help;
+  }
+
+  // Region tag
+  .region-tag {
+    display: inline-block;
+    padding: 0.2em 0.65em;
+    border-radius: 99px;
+    font-size: 0.7rem;
+    font-weight: 600;
+
+    &[data-r="Africa"]    { background: rgba(#f5a623,0.13); color: #f5a623; }
+    &[data-r="Americas"]  { background: rgba(#22c55e,0.13); color: #22c55e; }
+    &[data-r="Asia"]      { background: rgba(#4f8ef7,0.13); color: #4f8ef7; }
+    &[data-r="Europe"]    { background: rgba(#a78bfa,0.13); color: #a78bfa; }
+    &[data-r="Oceania"]   { background: rgba(#06d6c0,0.13); color: #06d6c0; }
+    &[data-r="Antarctic"] { background: rgba(#cbd5e1,0.10); color: #cbd5e1; }
+  }
+
+  .col-num { text-align: right !important; font-variant-numeric: tabular-nums; color: $c-dim; }
+  .col-sm  { font-size: 0.76rem; color: $c-dim; max-width: 180px; }
+
+  // Expand column
+  .col-expand {
+    width: 48px;
+    padding: 0 4px !important;
+    text-align: center !important;
+  }
+
+  .expand-btn { color: $c-muted !important; }
+
+  .expand-icon {
+    transition: transform 0.2s ease, color 0.2s;
+    &.open {
+      transform: rotate(180deg);
+      color: $c-accent !important;
+    }
+  }
+
+  // ── Data rows ──
+  .data-row {
+    cursor: pointer;
+    transition: background 0.1s;
+
+    &:hover .mat-mdc-cell { background: rgba($c-accent, 0.04) !important; }
+    &.row-expanded .mat-mdc-cell {
+      background: rgba($c-accent, 0.07) !important;
+      border-bottom: none !important;
+    }
+  }
+
+  // ── Detail row ──
+  .detail-row {
+    .mat-mdc-cell {
+      padding: 0 !important;
+      border-bottom: 2px solid $c-accent !important;
+    }
+  }
+
+  .detail-panel {
+    overflow: hidden;
+  }
+
+  .detail-inner {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    background: $c-raised;
+    animation: panelIn 0.2s ease;
+  }
+
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .detail-flag-col {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .detail-flag {
+    width: 150px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid $c-border2;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  }
+
+  .detail-badges {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .badge {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.67rem;
+    font-weight: 600;
+    padding: 0.2em 0.5em;
+    border-radius: 99px;
+    border: 1px solid $c-border;
+    color: $c-dim;
+    background: $c-surface;
+
+    mat-icon { font-size: 0.85rem !important; width: 0.85rem !important; height: 0.85rem !important; }
+
+    &--on {
+      background: rgba($c-green, 0.1);
+      border-color: rgba($c-green, 0.3);
+      color: $c-green;
+    }
+  }
+
+  .detail-info { flex: 1; min-width: 0; }
+
+  .detail-official {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: $c-bright;
+    margin: 0 0 0.8rem;
+  }
+
+  .detail-dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.55rem 1rem;
+  }
+
+  .dl-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+
+    dt { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 700; color: $c-muted; }
+    dd { font-size: 0.8rem; color: $c-fg; }
+  }
+
+  // ── Empty state ──
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 4rem;
+    color: $c-muted;
+
+    mat-icon { font-size: 2.5rem !important; width: 2.5rem !important; height: 2.5rem !important; }
+    p { font-size: 0.88rem; }
+  }
+}
