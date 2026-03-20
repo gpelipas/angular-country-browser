@@ -58,6 +58,4 @@ Example:
 https://restcountries.com/v3.1/all
 ```
 
----
 
-> Built with ❤️ using Angular and REST Countries API
